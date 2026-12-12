@@ -217,7 +217,12 @@ set_image:
       selector:
         text:
           type: url
-cache_images: {}
+cache_images:
+  fields:
+    refresh:
+      default: false
+      selector:
+        boolean: {}
 set_images:
   fields:
     images:

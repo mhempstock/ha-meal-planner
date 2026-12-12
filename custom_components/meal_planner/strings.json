@@ -307,7 +307,12 @@
     "cache_images": {
       "name": "Store pictures locally",
       "description": "Download any meal pictures still pointing at the web onto Home Assistant.",
-      "fields": {}
+      "fields": {
+        "refresh": {
+          "name": "Download again",
+          "description": "Re-download every picture from where it originally came from"
+        }
+      }
     },
     "set_images": {
       "name": "Set pictures",

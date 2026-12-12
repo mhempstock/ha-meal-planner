@@ -49,10 +49,22 @@ def shrink(data: bytes) -> tuple[bytes, str] | None:
         return None
 
 
+def _too_big(path: Path) -> bool:
+    if path.stat().st_size > SHRINK_ABOVE:
+        return True
+    try:
+        from PIL import Image
+
+        with Image.open(path) as img:
+            return max(img.size) > MAX_SIDE
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _shrink_existing(folder: Path) -> int:
     done = 0
     for path in folder.glob("*.*"):
-        if path.stat().st_size <= SHRINK_ABOVE:
+        if not _too_big(path):
             continue
         result = shrink(path.read_bytes())
         if not result:
@@ -92,7 +104,15 @@ async def async_store_image(hass: HomeAssistant, meal_id: str, url: str) -> str:
             kind = resp.headers.get("Content-Type", "").split(";")[0].strip().lower()
             if kind not in _EXT:
                 raise HomeAssistantError(f"That link isn't a picture ({kind or 'unknown type'})")
-            data = await resp.content.read(MAX_BYTES + 1)
+            if int(resp.headers.get("Content-Length") or 0) > MAX_BYTES:
+                raise HomeAssistantError("Picture is bigger than 8 MB")
+            chunks, size = [], 0
+            async for chunk in resp.content.iter_chunked(65536):
+                size += len(chunk)
+                if size > MAX_BYTES:
+                    raise HomeAssistantError("Picture is bigger than 8 MB")
+                chunks.append(chunk)
+            data = b"".join(chunks)
     except HomeAssistantError:
         raise
     except Exception as err:  # noqa: BLE001

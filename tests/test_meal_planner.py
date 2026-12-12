@@ -150,7 +150,7 @@ async def test_persists_across_reload(hass: HomeAssistant) -> None:
 
 
 async def test_week_and_images(hass: HomeAssistant, aioclient_mock) -> None:
-    aioclient_mock.get("https://example.com/ragu.jpg", content=b"\xff\xd8jpeg", headers={"Content-Type": "image/jpeg"})
+    aioclient_mock.get("https://example.com/ragu.jpg", content=b"\xff\xd8jpeg" * 50000, headers={"Content-Type": "image/jpeg"})
     aioclient_mock.get("https://example.com/page.html", text='<meta property="og:image" content="https://example.com/ragu.jpg">', headers={"Content-Type": "text/html"})
     aioclient_mock.get("https://example.com/not-a-picture", text="hello", headers={"Content-Type": "text/html"})
     await _setup(hass)
@@ -162,7 +162,7 @@ async def test_week_and_images(hass: HomeAssistant, aioclient_mock) -> None:
     pic = tonight.attributes["entity_picture"]
     assert pic.startswith("/meal_planner/images/ragu.jpg?v=")
     stored = hass.config.path("meal_planner", "images", "ragu.jpg")
-    assert open(stored, "rb").read() == b"\xff\xd8jpeg"
+    assert open(stored, "rb").read() == b"\xff\xd8jpeg" * 50000  # whole file, not just the first chunk
     week = hass.states.get("sensor.meal_planner_this_week")
     assert week.state == "1"
     assert week.attributes["days"][0]["image"] == pic

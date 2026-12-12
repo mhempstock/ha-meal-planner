@@ -103,7 +103,7 @@ SCHEMAS = {
             vol.Exclusive("page", "source"): cv.string,
         }
     ),
-    "cache_images": vol.Schema({}),
+    "cache_images": vol.Schema({vol.Optional("refresh", default=False): cv.boolean}),
     "set_images": vol.Schema(
         {
             vol.Required("images"): vol.All(
@@ -295,12 +295,16 @@ def async_register_services(hass: HomeAssistant, store: MealPlannerStore) -> Non
         done, failed = [], []
         for meal in list(store.meals.values()):
             url = meal.get("image")
-            if url and not is_local(url):
-                try:
-                    await keep_image(meal, url, strict=True)
-                    done.append(meal["name"])
-                except HomeAssistantError as err:
-                    failed.append({"meal": meal["name"], "error": str(err)})
+            if call.data["refresh"] and meal.get("image_source"):
+                url = meal["image_source"]
+            elif not url or is_local(url):
+                continue
+            try:
+                await keep_image(meal, url, strict=True)
+                done.append(meal["name"])
+            except HomeAssistantError as err:
+                failed.append({"meal": meal["name"], "error": str(err)})
+            await asyncio.sleep(1.5)
         return {"stored": done, "failed": failed}
 
     async def plan_meal(call: ServiceCall) -> ServiceResponse:
