@@ -34,6 +34,10 @@
         "tags": {
           "name": "Tags",
           "description": "Tags"
+        },
+        "image": {
+          "name": "Picture",
+          "description": "Picture URL"
         }
       }
     },
@@ -261,6 +265,24 @@
         "aisles": {
           "name": "Aisles in walking order",
           "description": "Aisles in walking order"
+        }
+      }
+    },
+    "link_recipe": {
+      "name": "Link recipe",
+      "description": "Attach a recipe link to a meal and grab its picture, keeping the ingredients.",
+      "fields": {
+        "meal": {
+          "name": "Meal",
+          "description": "Meal"
+        },
+        "url": {
+          "name": "Link",
+          "description": "Recipe page"
+        },
+        "image": {
+          "name": "Picture",
+          "description": "Picture URL (optional, otherwise taken from the page)"
         }
       }
     }

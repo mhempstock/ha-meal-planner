@@ -5,10 +5,10 @@ A small meal library, weekly meal plan and aisle-sorted shopping list that lives
 ## What you get
 
 - **Ingredients**: one record each, with an aisle and aliases ("onion", "brown onions" are the same thing). Change an aisle once and it moves everywhere.
-- **Meals**: name, recipe link, notes, tags, and ingredient lines (ingredient + quantity + optional note).
+- **Meals**: name, recipe link, picture, notes, tags, and ingredient lines (ingredient + quantity + optional note). Pictures come from the recipe page automatically.
 - **Meal plan**: `calendar.meal_planner_meal_plan`, one all-day event per dinner. Add or delete events from the HA calendar too.
 - **Shopping list**: `todo.meal_planner_shopping_list`, built from the plan, duplicates merged, quantities added up, sorted in the order you walk the shop. Works with the normal to-do card, Assist and the companion app.
-- **Sensors**: `sensor.meal_planner_tonight` (tonight's dinner, link in attributes) and `sensor.meal_planner_meal_library`.
+- **Sensors**: `sensor.meal_planner_tonight` (tonight's dinner with its picture), `sensor.meal_planner_this_week` (next 7 days in `days`) and `sensor.meal_planner_meal_library` (all meals in `meals`), handy for dashboards.
 
 Data is kept in HA's own storage (`.storage/meal_planner`) and goes in your normal HA backups.
 
@@ -25,7 +25,8 @@ Data is kept in HA's own storage (`.storage/meal_planner`) and goes in your norm
 | `meal_planner.save_meal` / `save_meals` | Create or update meals. Ingredients as text (`"500g beef mince"`, `"Frozen: peas"`) or `{name, quantity, aisle, note}` |
 | `meal_planner.get_meals` | List meals with expanded ingredients and when each was last planned |
 | `meal_planner.delete_meal` | Remove a meal |
-| `meal_planner.import_recipe` | Pull ingredients from a recipe web page (schema.org Recipe data) |
+| `meal_planner.import_recipe` | Pull ingredients and picture from a recipe web page (schema.org Recipe data) |
+| `meal_planner.link_recipe` | Attach a recipe link and its picture to a meal, keeping its ingredients |
 | `meal_planner.save_ingredient` | Set an ingredient's aisle, aliases or name |
 | `meal_planner.get_ingredients` | List ingredients, their aisle and which meals use them |
 | `meal_planner.merge_ingredients` | Fold one ingredient into another everywhere |

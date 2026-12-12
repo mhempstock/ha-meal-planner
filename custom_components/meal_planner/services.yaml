@@ -3,133 +3,203 @@ save_meal:
     name:
       required: true
       example: Spaghetti Bolognese
-      selector: {text: {}}
+      selector:
+        text: {}
     ingredients:
-      example: ["500g beef mince", "onions x2", "Tins & jars: chopped tomatoes x2"]
-      selector: {object: {}}
+      example:
+      - 500g beef mince
+      - onions x2
+      - 'Tins & jars: chopped tomatoes x2'
+      selector:
+        object: {}
     url:
-      selector: {text: {type: url}}
+      selector:
+        text:
+          type: url
     notes:
-      selector: {text: {multiline: true}}
+      selector:
+        text:
+          multiline: true
     tags:
-      example: ["beef", "quick"]
-      selector: {object: {}}
+      example:
+      - beef
+      - quick
+      selector:
+        object: {}
+    image:
+      selector:
+        text:
+          type: url
 save_meals:
   fields:
     meals:
       required: true
-      selector: {object: {}}
+      selector:
+        object: {}
 delete_meal:
   fields:
     name:
       required: true
-      selector: {text: {}}
+      selector:
+        text: {}
 get_meals:
   fields:
     query:
-      selector: {text: {}}
+      selector:
+        text: {}
 save_ingredient:
   fields:
     name:
       required: true
       example: parmesan
-      selector: {text: {}}
+      selector:
+        text: {}
     aisle:
       example: Dairy & eggs
-      selector: {text: {}}
+      selector:
+        text: {}
     aliases:
-      selector: {object: {}}
+      selector:
+        object: {}
     rename:
-      selector: {text: {}}
+      selector:
+        text: {}
 get_ingredients:
   fields:
     query:
-      selector: {text: {}}
+      selector:
+        text: {}
     aisle:
-      selector: {text: {}}
+      selector:
+        text: {}
 merge_ingredients:
   fields:
     source:
       required: true
-      selector: {text: {}}
+      selector:
+        text: {}
     target:
       required: true
-      selector: {text: {}}
+      selector:
+        text: {}
 delete_ingredient:
   fields:
     name:
       required: true
-      selector: {text: {}}
+      selector:
+        text: {}
 import_recipe:
   fields:
     url:
       required: true
-      selector: {text: {type: url}}
+      selector:
+        text:
+          type: url
     name:
-      selector: {text: {}}
+      selector:
+        text: {}
     tags:
-      selector: {object: {}}
+      selector:
+        object: {}
     save:
       default: true
-      selector: {boolean: {}}
+      selector:
+        boolean: {}
 plan_meal:
   fields:
     date:
       required: true
-      selector: {date: {}}
+      selector:
+        date: {}
     meal:
       required: true
       example: Lasagne
-      selector: {text: {}}
+      selector:
+        text: {}
 plan_week:
   fields:
     plan:
       required: true
-      example: [{date: "2026-12-14", meal: Lasagne}]
-      selector: {object: {}}
+      example:
+      - date: '2026-12-14'
+        meal: Lasagne
+      selector:
+        object: {}
 clear_plan:
   fields:
     start:
       required: true
-      selector: {date: {}}
+      selector:
+        date: {}
     end:
-      selector: {date: {}}
+      selector:
+        date: {}
 get_plan:
   fields:
     start:
-      selector: {date: {}}
+      selector:
+        date: {}
     days:
       default: 7
-      selector: {number: {min: 1, max: 60}}
+      selector:
+        number:
+          min: 1
+          max: 60
 build_shopping_list:
   fields:
     start:
-      selector: {date: {}}
+      selector:
+        date: {}
     days:
       default: 7
-      selector: {number: {min: 1, max: 31}}
+      selector:
+        number:
+          min: 1
+          max: 31
     replace:
       default: true
-      selector: {boolean: {}}
+      selector:
+        boolean: {}
 add_meal_to_list:
   fields:
     meal:
       required: true
-      selector: {text: {}}
+      selector:
+        text: {}
 add_items:
   fields:
     items:
       required: true
-      example: ["milk", "bin bags"]
-      selector: {object: {}}
+      example:
+      - milk
+      - bin bags
+      selector:
+        object: {}
 get_shopping_list: {}
 clear_shopping_list:
   fields:
     completed_only:
       default: true
-      selector: {boolean: {}}
+      selector:
+        boolean: {}
 set_aisle_order:
   fields:
     aisles:
       required: true
-      selector: {object: {}}
+      selector:
+        object: {}
+link_recipe:
+  fields:
+    meal:
+      required: true
+      selector:
+        text: {}
+    url:
+      required: true
+      selector:
+        text:
+          type: url
+    image:
+      selector:
+        text:
+          type: url

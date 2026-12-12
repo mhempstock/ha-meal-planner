@@ -50,7 +50,7 @@ def test_recipe_html():
     {"@context":"https://schema.org","@graph":[{"@type":"WebPage"},
      {"@type":"Recipe","name":"Beef ragu","recipeIngredient":["1kg beef shin","2 carrots"]}]}
     </script></html>"""
-    assert parse_recipe_html(page) == {"name": "Beef ragu", "ingredients": ["1kg beef shin", "2 carrots"]}
+    assert parse_recipe_html(page) == {"name": "Beef ragu", "ingredients": ["1kg beef shin", "2 carrots"], "image": None}
 
 
 async def test_full_flow(hass: HomeAssistant) -> None:
@@ -147,3 +147,24 @@ async def test_persists_across_reload(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
     meals = (await _call(hass, "get_meals"))["meals"]
     assert [m["name"] for m in meals] == ["Toad in the hole"]
+
+
+async def test_week_and_images(hass: HomeAssistant) -> None:
+    await _setup(hass)
+    await _call(hass, "save_meal", {"name": "Ragu", "image": "https://example.com/ragu.jpg", "ingredients": ["1kg beef shin"]})
+    today = dt_util.now().date()
+    await _call(hass, "plan_meal", {"date": today.isoformat(), "meal": "Ragu"})
+    await hass.async_block_till_done()
+    tonight = hass.states.get(TONIGHT)
+    assert tonight.attributes["entity_picture"] == "https://example.com/ragu.jpg"
+    week = hass.states.get("sensor.meal_planner_this_week")
+    assert week.state == "1"
+    assert week.attributes["days"][0]["image"] == "https://example.com/ragu.jpg"
+    assert len(week.attributes["days"]) == 7
+    lib = hass.states.get("sensor.meal_planner_meal_library")
+    assert lib.attributes["meals"][0]["name"] == "Ragu"
+
+
+def test_og_image():
+    from custom_components.meal_planner.recipe_import import og_image
+    assert og_image('<meta property="og:image" content="https://x/y.jpg">') == "https://x/y.jpg"

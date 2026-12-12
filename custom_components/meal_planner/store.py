@@ -2,7 +2,7 @@
 
 Schema (saved in .storage/meal_planner):
   ingredients: {id: {id, name, aisle, aliases: [str]}}
-  meals:       {id: {id, name, url, notes, tags: [str],
+  meals:       {id: {id, name, url, image, notes, tags: [str],
                      ingredients: [{ingredient_id, quantity, note}]}}
   plan:        {"YYYY-MM-DD": {meal_id | None, title}}
   shopping:    [{uid, ingredient_id, quantities: [str], meals: [str], status}]
@@ -242,6 +242,7 @@ class MealPlannerStore:
         notes: str | None = None,
         tags: list[str] | None = None,
         save: bool = True,
+        image: str | None = None,
     ) -> dict[str, Any]:
         existing = self.meals.get(slugify(name)) or next(
             (m for m in self.meals.values() if m["name"].lower() == name.strip().lower()), None
@@ -254,6 +255,8 @@ class MealPlannerStore:
             meal["url"] = url
         if notes is not None:
             meal["notes"] = notes
+        if image is not None:
+            meal["image"] = image
         if tags is not None:
             meal["tags"] = [t.strip() for t in tags if t.strip()]
         self.meals[meal["id"]] = meal
@@ -286,6 +289,7 @@ class MealPlannerStore:
             "id": meal["id"],
             "name": meal["name"],
             "url": meal.get("url"),
+            "image": meal.get("image"),
             "notes": meal.get("notes"),
             "tags": meal.get("tags", []),
             "ingredients": lines,
@@ -343,6 +347,7 @@ class MealPlannerStore:
                         "title": entry["title"],
                         "meal_id": entry.get("meal_id"),
                         "url": meal.get("url") if meal else None,
+                        "image": meal.get("image") if meal else None,
                     }
                 )
             day += timedelta(days=1)
@@ -480,3 +485,15 @@ class MealPlannerStore:
                 out.append({"aisle": v["aisle"], "items": []})
             out[-1]["items"].append({"name": v["name"], "quantity": v["quantity"], "for": v["meals"]})
         return out
+
+    def library_summary(self) -> list[dict[str, Any]]:
+        return [
+            {
+                "name": m["name"],
+                "image": m.get("image"),
+                "url": m.get("url"),
+                "tags": m.get("tags", []),
+                "last_planned": self.last_planned(m["id"]),
+            }
+            for m in sorted(self.meals.values(), key=lambda m: m["name"].lower())
+        ]

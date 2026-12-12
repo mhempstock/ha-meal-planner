@@ -31,7 +31,7 @@ from .const import (
     ATTR_URL,
     DOMAIN,
 )
-from .recipe_import import async_fetch_recipe
+from .recipe_import import async_fetch_image, async_fetch_recipe
 from .store import MealPlannerStore
 
 _INGREDIENT = vol.Any(
@@ -50,6 +50,7 @@ _MEAL_FIELDS = {
     vol.Required(ATTR_NAME): cv.string,
     vol.Optional(ATTR_INGREDIENTS): vol.All(cv.ensure_list, [_INGREDIENT]),
     vol.Optional(ATTR_URL): cv.string,
+    vol.Optional("image"): cv.string,
     vol.Optional(ATTR_NOTES): cv.string,
     vol.Optional(ATTR_TAGS): vol.All(cv.ensure_list, [cv.string]),
 }
@@ -82,6 +83,13 @@ SCHEMAS = {
             vol.Optional(ATTR_NAME): cv.string,
             vol.Optional(ATTR_TAGS): vol.All(cv.ensure_list, [cv.string]),
             vol.Optional(ATTR_SAVE, default=True): cv.boolean,
+        }
+    ),
+    "link_recipe": vol.Schema(
+        {
+            vol.Required(ATTR_MEAL): cv.string,
+            vol.Required(ATTR_URL): cv.string,
+            vol.Optional("image"): cv.string,
         }
     ),
     "plan_meal": vol.Schema(
@@ -135,7 +143,8 @@ def async_register_services(hass: HomeAssistant, store: MealPlannerStore) -> Non
     async def save_meal(call: ServiceCall) -> ServiceResponse:
         d = call.data
         meal = await store.async_save_meal(
-            d[ATTR_NAME], d.get(ATTR_INGREDIENTS), d.get(ATTR_URL), d.get(ATTR_NOTES), d.get(ATTR_TAGS)
+            d[ATTR_NAME], d.get(ATTR_INGREDIENTS), d.get(ATTR_URL), d.get(ATTR_NOTES), d.get(ATTR_TAGS),
+            image=d.get("image"),
         )
         return {"meal": store.meal_view(meal)}
 
@@ -144,7 +153,7 @@ def async_register_services(hass: HomeAssistant, store: MealPlannerStore) -> Non
         for d in call.data["meals"]:
             meal = await store.async_save_meal(
                 d[ATTR_NAME], d.get(ATTR_INGREDIENTS), d.get(ATTR_URL), d.get(ATTR_NOTES),
-                d.get(ATTR_TAGS), save=False,
+                d.get(ATTR_TAGS), save=False, image=d.get("image"),
             )
             names.append(meal["name"])
         await store.async_save()
@@ -185,11 +194,20 @@ def async_register_services(hass: HomeAssistant, store: MealPlannerStore) -> Non
         recipe = await async_fetch_recipe(hass, call.data[ATTR_URL])
         name = call.data.get(ATTR_NAME) or recipe["name"] or call.data[ATTR_URL]
         if not call.data[ATTR_SAVE]:
-            return {"preview": {"name": name, "ingredients": recipe["ingredients"]}}
+            return {"preview": {"name": name, "image": recipe.get("image"), "ingredients": recipe["ingredients"]}}
         meal = await store.async_save_meal(
-            name, recipe["ingredients"], call.data[ATTR_URL], None, call.data.get(ATTR_TAGS)
+            name, recipe["ingredients"], call.data[ATTR_URL], None, call.data.get(ATTR_TAGS),
+            image=recipe.get("image"),
         )
         return {"meal": store.meal_view(meal)}
+
+    async def link_recipe(call: ServiceCall) -> ServiceResponse:
+        meal = store.find_meal(call.data[ATTR_MEAL])
+        if not meal:
+            raise ServiceValidationError(f"No meal called {call.data[ATTR_MEAL]}")
+        image = call.data.get("image") or await async_fetch_image(hass, call.data[ATTR_URL])
+        meal = await store.async_save_meal(meal["name"], url=call.data[ATTR_URL], image=image or "")
+        return {"meal": meal["name"], "url": meal["url"], "image": meal.get("image")}
 
     async def plan_meal(call: ServiceCall) -> ServiceResponse:
         entry = await store.async_plan(call.data[ATTR_DATE], call.data[ATTR_MEAL])
@@ -249,6 +267,7 @@ def async_register_services(hass: HomeAssistant, store: MealPlannerStore) -> Non
         "delete_ingredient": delete_ingredient,
         "get_meals": get_meals,
         "import_recipe": import_recipe,
+        "link_recipe": link_recipe,
         "plan_meal": plan_meal,
         "plan_week": plan_week,
         "clear_plan": clear_plan,
