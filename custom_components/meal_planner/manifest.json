@@ -3,6 +3,7 @@
   "name": "Meal Planner",
   "codeowners": ["@mhempstock"],
   "config_flow": true,
+  "after_dependencies": ["frontend"],
   "dependencies": ["http"],
   "documentation": "https://github.com/mhempstock/ha-meal-planner",
   "integration_type": "service",
@@ -10,5 +11,5 @@
   "issue_tracker": "https://github.com/mhempstock/ha-meal-planner/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.6.0"
+  "version": "0.7.0"
 }

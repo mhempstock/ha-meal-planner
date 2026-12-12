@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
@@ -12,6 +16,7 @@ from .services import async_register_services
 from .store import MealPlannerStore
 
 PLATFORMS = [Platform.CALENDAR, Platform.SENSOR, Platform.TODO]
+CARD_URL = "/meal_planner/frontend/meal-planner-card.js"
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -20,6 +25,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data[DOMAIN] = store
     if not hass.data.get(f"{DOMAIN}_static"):
         await async_register_static(hass)
+        await hass.http.async_register_static_paths(
+            [
+                StaticPathConfig(
+                    "/meal_planner/frontend",
+                    str(Path(__file__).parent / "frontend"),
+                    cache_headers=False,
+                )
+            ]
+        )
+        if "frontend" in hass.config.components:
+            version = (await hass.async_add_executor_job(_manifest_version)) or "0"
+            add_extra_js_url(hass, f"{CARD_URL}?v={version}")
         hass.data[f"{DOMAIN}_static"] = True
     if await hass.async_add_executor_job(fix_image_paths, hass, store.meals):
         await store.async_save()
@@ -35,3 +52,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             hass.services.async_remove(DOMAIN, service)
         hass.data.pop(DOMAIN, None)
     return ok
+
+
+def _manifest_version() -> str | None:
+    import json
+
+    return json.loads((Path(__file__).parent / "manifest.json").read_text()).get("version")

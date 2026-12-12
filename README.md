@@ -12,6 +12,20 @@ A small meal library, weekly meal plan and aisle-sorted shopping list that lives
 
 Data is kept in HA's own storage (`.storage/meal_planner`) and goes in your normal HA backups.
 
+## The card
+
+The integration ships its own dashboard card, no extra install:
+
+```yaml
+type: custom:meal-planner-card
+view: week      # week | library | shop
+days: 7         # week view only
+```
+
+- **week**: the next few days with pictures. Tap a day to pick a meal from the library (search and tag filters) or type anything, like "Takeaway". One button builds the shopping list for those days.
+- **library**: every meal as a picture tile. Tap one for its ingredients by aisle, recipe link, "Plan it" on any date and "Add to list".
+- **shop**: the shopping list under aisle headings with big tick boxes. Ticked items drop to "In the trolley".
+
 ## Install
 
 1. HACS → three dots → Custom repositories → add `mhempstock/ha-meal-planner` as an Integration.
