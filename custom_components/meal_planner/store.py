@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 import re
+import unicodedata
 from typing import Any
 import uuid
 
@@ -49,7 +50,8 @@ _AISLE_ALIASES = {
 
 def slugify(name: str) -> str:
     """Stable id from a name."""
-    return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "_", plain.lower()).strip("_")
 
 
 class MealPlannerStore:

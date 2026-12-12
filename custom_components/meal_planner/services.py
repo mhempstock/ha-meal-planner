@@ -92,6 +92,13 @@ SCHEMAS = {
             vol.Optional("image"): cv.string,
         }
     ),
+    "set_image": vol.Schema(
+        {
+            vol.Required(ATTR_MEAL): cv.string,
+            vol.Exclusive("image", "source"): cv.string,
+            vol.Exclusive("page", "source"): cv.string,
+        }
+    ),
     "plan_meal": vol.Schema(
         {vol.Required(ATTR_DATE): cv.date, vol.Required(ATTR_MEAL): cv.string}
     ),
@@ -209,6 +216,18 @@ def async_register_services(hass: HomeAssistant, store: MealPlannerStore) -> Non
         meal = await store.async_save_meal(meal["name"], url=call.data[ATTR_URL], image=image or "")
         return {"meal": meal["name"], "url": meal["url"], "image": meal.get("image")}
 
+    async def set_image(call: ServiceCall) -> ServiceResponse:
+        meal = store.find_meal(call.data[ATTR_MEAL])
+        if not meal:
+            raise ServiceValidationError(f"No meal called {call.data[ATTR_MEAL]}")
+        image = call.data.get("image")
+        if not image and call.data.get("page"):
+            image = await async_fetch_image(hass, call.data["page"])
+            if not image:
+                raise ServiceValidationError("No picture found on that page")
+        meal = await store.async_save_meal(meal["name"], image=image or "")
+        return {"meal": meal["name"], "image": meal.get("image")}
+
     async def plan_meal(call: ServiceCall) -> ServiceResponse:
         entry = await store.async_plan(call.data[ATTR_DATE], call.data[ATTR_MEAL])
         return {"date": call.data[ATTR_DATE].isoformat(), **entry, "in_library": entry["meal_id"] is not None}
@@ -268,6 +287,7 @@ def async_register_services(hass: HomeAssistant, store: MealPlannerStore) -> Non
         "get_meals": get_meals,
         "import_recipe": import_recipe,
         "link_recipe": link_recipe,
+        "set_image": set_image,
         "plan_meal": plan_meal,
         "plan_week": plan_week,
         "clear_plan": clear_plan,

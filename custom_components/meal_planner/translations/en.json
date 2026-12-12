@@ -285,6 +285,24 @@
           "description": "Picture URL (optional, otherwise taken from the page)"
         }
       }
+    },
+    "set_image": {
+      "name": "Set picture",
+      "description": "Give a meal a picture, either a picture URL or any web page to take its picture from.",
+      "fields": {
+        "meal": {
+          "name": "Meal",
+          "description": "Meal"
+        },
+        "image": {
+          "name": "Picture",
+          "description": "Picture URL"
+        },
+        "page": {
+          "name": "Page",
+          "description": "Web page to take the picture from"
+        }
+      }
     }
   }
 }

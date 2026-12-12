@@ -203,3 +203,17 @@ link_recipe:
       selector:
         text:
           type: url
+set_image:
+  fields:
+    meal:
+      required: true
+      selector:
+        text: {}
+    image:
+      selector:
+        text:
+          type: url
+    page:
+      selector:
+        text:
+          type: url
