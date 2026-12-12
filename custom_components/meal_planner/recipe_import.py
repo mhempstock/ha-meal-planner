@@ -83,7 +83,7 @@ async def async_fetch_page(hass: HomeAssistant, url: str) -> str:
     session = async_get_clientsession(hass)
     try:
         async with session.get(
-            url, timeout=20, headers={"User-Agent": "Mozilla/5.0 (HomeAssistant meal_planner)"}
+            url, timeout=20, headers={"User-Agent": "HomeAssistantMealPlanner/0.5 (+https://github.com/mhempstock/ha-meal-planner)"}
         ) as resp:
             resp.raise_for_status()
             page = await resp.text()

@@ -27,6 +27,8 @@ Data is kept in HA's own storage (`.storage/meal_planner`) and goes in your norm
 | `meal_planner.delete_meal` | Remove a meal |
 | `meal_planner.import_recipe` | Pull ingredients and picture from a recipe web page (schema.org Recipe data) |
 | `meal_planner.set_image` | Give a meal a picture, from a picture URL or any web page |
+| `meal_planner.set_images` | Set pictures for many meals in one go (fetched one at a time) |
+| `meal_planner.cache_images` | Download any web pictures onto HA |
 | `meal_planner.link_recipe` | Attach a recipe link and its picture to a meal, keeping its ingredients |
 | `meal_planner.save_ingredient` | Set an ingredient's aisle, aliases or name |
 | `meal_planner.get_ingredients` | List ingredients, their aisle and which meals use them |

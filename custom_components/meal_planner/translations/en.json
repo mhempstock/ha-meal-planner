@@ -308,6 +308,16 @@
       "name": "Store pictures locally",
       "description": "Download any meal pictures still pointing at the web onto Home Assistant.",
       "fields": {}
+    },
+    "set_images": {
+      "name": "Set pictures",
+      "description": "Set pictures for several meals, one at a time.",
+      "fields": {
+        "images": {
+          "name": "Pictures",
+          "description": "List of {meal, image} or {meal, page}"
+        }
+      }
     }
   }
 }

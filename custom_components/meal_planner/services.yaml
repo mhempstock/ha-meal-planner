@@ -218,3 +218,12 @@ set_image:
         text:
           type: url
 cache_images: {}
+set_images:
+  fields:
+    images:
+      required: true
+      example:
+      - meal: Lasagne
+        page: https://example.com/lasagne
+      selector:
+        object: {}

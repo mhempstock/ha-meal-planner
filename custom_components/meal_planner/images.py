@@ -43,7 +43,7 @@ async def async_store_image(hass: HomeAssistant, meal_id: str, url: str) -> str:
     session = async_get_clientsession(hass)
     try:
         async with session.get(
-            url, timeout=30, headers={"User-Agent": "Mozilla/5.0 (HomeAssistant meal_planner)"}
+            url, timeout=30, headers={"User-Agent": "HomeAssistantMealPlanner/0.5 (+https://github.com/mhempstock/ha-meal-planner)"}
         ) as resp:
             resp.raise_for_status()
             kind = resp.headers.get("Content-Type", "").split(";")[0].strip().lower()

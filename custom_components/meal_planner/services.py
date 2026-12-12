@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import date, timedelta
 from typing import Any
 
@@ -103,6 +104,22 @@ SCHEMAS = {
         }
     ),
     "cache_images": vol.Schema({}),
+    "set_images": vol.Schema(
+        {
+            vol.Required("images"): vol.All(
+                cv.ensure_list,
+                [
+                    vol.Schema(
+                        {
+                            vol.Required(ATTR_MEAL): cv.string,
+                            vol.Exclusive("image", "source"): cv.string,
+                            vol.Exclusive("page", "source"): cv.string,
+                        }
+                    )
+                ],
+            )
+        }
+    ),
     "plan_meal": vol.Schema(
         {vol.Required(ATTR_DATE): cv.date, vol.Required(ATTR_MEAL): cv.string}
     ),
@@ -253,6 +270,27 @@ def async_register_services(hass: HomeAssistant, store: MealPlannerStore) -> Non
         meal = await keep_image(meal, image, strict=True)
         return {"meal": meal["name"], "image": meal.get("image")}
 
+    async def set_images(call: ServiceCall) -> ServiceResponse:
+        """One at a time, politely, so image hosts don't rate-limit us."""
+        done, failed = [], []
+        for row in call.data["images"]:
+            meal = store.find_meal(row[ATTR_MEAL])
+            if not meal:
+                failed.append({"meal": row[ATTR_MEAL], "error": "no such meal"})
+                continue
+            try:
+                image = row.get("image")
+                if not image and row.get("page"):
+                    image = await async_fetch_image(hass, row["page"])
+                if not image:
+                    raise HomeAssistantError("no picture found")
+                meal = await keep_image(meal, image, strict=True)
+                done.append(meal["name"])
+            except HomeAssistantError as err:
+                failed.append({"meal": meal["name"], "error": str(err)})
+            await asyncio.sleep(1.5)
+        return {"stored": done, "failed": failed}
+
     async def cache_images(call: ServiceCall) -> ServiceResponse:
         done, failed = [], []
         for meal in list(store.meals.values()):
@@ -326,6 +364,7 @@ def async_register_services(hass: HomeAssistant, store: MealPlannerStore) -> Non
         "link_recipe": link_recipe,
         "set_image": set_image,
         "cache_images": cache_images,
+        "set_images": set_images,
         "plan_meal": plan_meal,
         "plan_week": plan_week,
         "clear_plan": clear_plan,
