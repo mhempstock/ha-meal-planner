@@ -1,0 +1,268 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Meal Planner",
+        "description": "Adds a meal library, a meal plan calendar and an aisle-sorted shopping list."
+      }
+    },
+    "abort": {
+      "already_configured": "Meal Planner is already set up."
+    }
+  },
+  "services": {
+    "save_meal": {
+      "name": "Save meal",
+      "description": "Create or update a meal. Ingredients can be plain text like '500g beef mince' or 'Aisle: item', and are linked to ingredient records.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Name"
+        },
+        "ingredients": {
+          "name": "Ingredients",
+          "description": "Ingredients"
+        },
+        "url": {
+          "name": "Link",
+          "description": "Link"
+        },
+        "notes": {
+          "name": "Notes",
+          "description": "Notes"
+        },
+        "tags": {
+          "name": "Tags",
+          "description": "Tags"
+        }
+      }
+    },
+    "save_meals": {
+      "name": "Save meals",
+      "description": "Create or update several meals at once.",
+      "fields": {
+        "meals": {
+          "name": "Meals",
+          "description": "Meals"
+        }
+      }
+    },
+    "delete_meal": {
+      "name": "Delete meal",
+      "description": "Remove a meal from the library.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Name"
+        }
+      }
+    },
+    "get_meals": {
+      "name": "Get meals",
+      "description": "List meals with their ingredients, optionally filtered by name, tag or ingredient.",
+      "fields": {
+        "query": {
+          "name": "Search",
+          "description": "Search"
+        }
+      }
+    },
+    "save_ingredient": {
+      "name": "Save ingredient",
+      "description": "Create or update an ingredient: its aisle, aliases or name.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Name"
+        },
+        "aisle": {
+          "name": "Aisle",
+          "description": "Aisle"
+        },
+        "aliases": {
+          "name": "Aliases",
+          "description": "Aliases"
+        },
+        "rename": {
+          "name": "Rename to",
+          "description": "Rename to"
+        }
+      }
+    },
+    "get_ingredients": {
+      "name": "Get ingredients",
+      "description": "List ingredients with their aisle and which meals use them.",
+      "fields": {
+        "query": {
+          "name": "Search",
+          "description": "Search"
+        },
+        "aisle": {
+          "name": "Aisle",
+          "description": "Aisle"
+        }
+      }
+    },
+    "merge_ingredients": {
+      "name": "Merge ingredients",
+      "description": "Fold one ingredient into another everywhere it's used.",
+      "fields": {
+        "source": {
+          "name": "Merge this",
+          "description": "Merge this"
+        },
+        "target": {
+          "name": "Into this",
+          "description": "Into this"
+        }
+      }
+    },
+    "delete_ingredient": {
+      "name": "Delete ingredient",
+      "description": "Delete an ingredient that no meal uses.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Name"
+        }
+      }
+    },
+    "import_recipe": {
+      "name": "Import recipe",
+      "description": "Pull a recipe's ingredients from a web page and save it as a meal.",
+      "fields": {
+        "url": {
+          "name": "Link",
+          "description": "Link"
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name"
+        },
+        "tags": {
+          "name": "Tags",
+          "description": "Tags"
+        },
+        "save": {
+          "name": "Save it",
+          "description": "Save it"
+        }
+      }
+    },
+    "plan_meal": {
+      "name": "Plan meal",
+      "description": "Put a meal (or any text) on a day.",
+      "fields": {
+        "date": {
+          "name": "Date",
+          "description": "Date"
+        },
+        "meal": {
+          "name": "Meal",
+          "description": "Meal"
+        }
+      }
+    },
+    "plan_week": {
+      "name": "Plan week",
+      "description": "Put several meals on several days in one go.",
+      "fields": {
+        "plan": {
+          "name": "Plan",
+          "description": "Plan"
+        }
+      }
+    },
+    "clear_plan": {
+      "name": "Clear plan",
+      "description": "Remove planned meals from a day or range.",
+      "fields": {
+        "start": {
+          "name": "Start",
+          "description": "Start"
+        },
+        "end": {
+          "name": "End",
+          "description": "End"
+        }
+      }
+    },
+    "get_plan": {
+      "name": "Get plan",
+      "description": "Get the planned meals for a range of days.",
+      "fields": {
+        "start": {
+          "name": "Start",
+          "description": "Start"
+        },
+        "days": {
+          "name": "Days",
+          "description": "Days"
+        }
+      }
+    },
+    "build_shopping_list": {
+      "name": "Build shopping list",
+      "description": "Fill the shopping list from the planned meals, merged and sorted by aisle.",
+      "fields": {
+        "start": {
+          "name": "Start",
+          "description": "Start"
+        },
+        "days": {
+          "name": "Days",
+          "description": "Days"
+        },
+        "replace": {
+          "name": "Replace existing list",
+          "description": "Replace existing list"
+        }
+      }
+    },
+    "add_meal_to_list": {
+      "name": "Add meal to list",
+      "description": "Add one meal's ingredients to the shopping list.",
+      "fields": {
+        "meal": {
+          "name": "Meal",
+          "description": "Meal"
+        }
+      }
+    },
+    "add_items": {
+      "name": "Add items",
+      "description": "Add one-off items to the shopping list.",
+      "fields": {
+        "items": {
+          "name": "Items",
+          "description": "Items"
+        }
+      }
+    },
+    "get_shopping_list": {
+      "name": "Get shopping list",
+      "description": "Get the open shopping list grouped by aisle.",
+      "fields": {}
+    },
+    "clear_shopping_list": {
+      "name": "Clear shopping list",
+      "description": "Remove ticked items, or everything.",
+      "fields": {
+        "completed_only": {
+          "name": "Only ticked items",
+          "description": "Only ticked items"
+        }
+      }
+    },
+    "set_aisle_order": {
+      "name": "Set aisle order",
+      "description": "Set the order you walk the shop in.",
+      "fields": {
+        "aisles": {
+          "name": "Aisles in walking order",
+          "description": "Aisles in walking order"
+        }
+      }
+    }
+  }
+}

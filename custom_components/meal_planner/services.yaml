@@ -1,0 +1,135 @@
+save_meal:
+  fields:
+    name:
+      required: true
+      example: Spaghetti Bolognese
+      selector: {text: {}}
+    ingredients:
+      example: ["500g beef mince", "onions x2", "Tins & jars: chopped tomatoes x2"]
+      selector: {object: {}}
+    url:
+      selector: {text: {type: url}}
+    notes:
+      selector: {text: {multiline: true}}
+    tags:
+      example: ["beef", "quick"]
+      selector: {object: {}}
+save_meals:
+  fields:
+    meals:
+      required: true
+      selector: {object: {}}
+delete_meal:
+  fields:
+    name:
+      required: true
+      selector: {text: {}}
+get_meals:
+  fields:
+    query:
+      selector: {text: {}}
+save_ingredient:
+  fields:
+    name:
+      required: true
+      example: parmesan
+      selector: {text: {}}
+    aisle:
+      example: Dairy & eggs
+      selector: {text: {}}
+    aliases:
+      selector: {object: {}}
+    rename:
+      selector: {text: {}}
+get_ingredients:
+  fields:
+    query:
+      selector: {text: {}}
+    aisle:
+      selector: {text: {}}
+merge_ingredients:
+  fields:
+    source:
+      required: true
+      selector: {text: {}}
+    target:
+      required: true
+      selector: {text: {}}
+delete_ingredient:
+  fields:
+    name:
+      required: true
+      selector: {text: {}}
+import_recipe:
+  fields:
+    url:
+      required: true
+      selector: {text: {type: url}}
+    name:
+      selector: {text: {}}
+    tags:
+      selector: {object: {}}
+    save:
+      default: true
+      selector: {boolean: {}}
+plan_meal:
+  fields:
+    date:
+      required: true
+      selector: {date: {}}
+    meal:
+      required: true
+      example: Lasagne
+      selector: {text: {}}
+plan_week:
+  fields:
+    plan:
+      required: true
+      example: [{date: "2026-12-14", meal: Lasagne}]
+      selector: {object: {}}
+clear_plan:
+  fields:
+    start:
+      required: true
+      selector: {date: {}}
+    end:
+      selector: {date: {}}
+get_plan:
+  fields:
+    start:
+      selector: {date: {}}
+    days:
+      default: 7
+      selector: {number: {min: 1, max: 60}}
+build_shopping_list:
+  fields:
+    start:
+      selector: {date: {}}
+    days:
+      default: 7
+      selector: {number: {min: 1, max: 31}}
+    replace:
+      default: true
+      selector: {boolean: {}}
+add_meal_to_list:
+  fields:
+    meal:
+      required: true
+      selector: {text: {}}
+add_items:
+  fields:
+    items:
+      required: true
+      example: ["milk", "bin bags"]
+      selector: {object: {}}
+get_shopping_list: {}
+clear_shopping_list:
+  fields:
+    completed_only:
+      default: true
+      selector: {boolean: {}}
+set_aisle_order:
+  fields:
+    aisles:
+      required: true
+      selector: {object: {}}
