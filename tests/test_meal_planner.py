@@ -93,7 +93,10 @@ async def test_full_flow(hass: HomeAssistant) -> None:
     aisles = [g["aisle"] for g in by_aisle]
     assert aisles.index("Fruit & veg") < aisles.index("Meat") < aisles.index("Household")
     meat = next(g for g in by_aisle if g["aisle"] == "Meat")["items"]
-    assert meat == [{"name": "beef mince", "quantity": "1kg", "for": ["Spaghetti Bolognese", "Lasagne"]}]
+    from custom_components.meal_planner.store import short_date
+    assert meat == [{"name": "beef mince", "quantity": "1kg", "for": [
+        f"Spaghetti Bolognese · {short_date(today)}", f"Lasagne · {short_date(today + timedelta(days=1))}"]}]
+    assert hass.states.get(TODO).attributes["covers"] == f"{short_date(today)} - {short_date(today + timedelta(days=1))}"
     veg = next(g for g in by_aisle if g["aisle"] == "Fruit & veg")["items"]
     assert veg[0]["quantity"] == "x3"
     assert any(i["name"] == "bin bags" for g in by_aisle for i in g["items"])  # one-offs kept

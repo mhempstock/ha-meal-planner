@@ -63,6 +63,10 @@ class ShoppingListEntity(TodoListEntity):
         self.async_write_ha_state()
 
     @property
+    def extra_state_attributes(self):
+        return {"covers": self._store.list_covers()}
+
+    @property
     def todo_items(self) -> list[TodoItem]:
         views = [self._store.item_view(i) for i in self._store.shopping]
         return [

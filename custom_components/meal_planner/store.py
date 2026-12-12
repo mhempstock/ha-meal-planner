@@ -20,6 +20,7 @@ import uuid
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
 
 from .aisles import guess_aisle, merge_quantities, normalise, parse_ingredient
 from .const import DEFAULT_AISLE_ORDER, SIGNAL_UPDATED, STORAGE_KEY, STORAGE_VERSION
@@ -46,6 +47,11 @@ _AISLE_ALIASES = {
     "drinks": "Snacks & drinks",
     "snacks": "Snacks & drinks",
 }
+
+
+def short_date(day: date) -> str:
+    """1 Sep style."""
+    return f"{day.day} {day.strftime('%b')}"
 
 
 def slugify(name: str) -> str:
@@ -361,16 +367,37 @@ class MealPlannerStore:
 
     # ---------------- shopping list ----------------
 
+    def next_date_for(self, meal_name: str) -> date | None:
+        """The next day (from today) a meal is planned, if any."""
+        today = dt_util.now().date().isoformat()
+        days = sorted(d for d, e in self.plan.items() if d >= today and e.get("title") == meal_name)
+        return date.fromisoformat(days[0]) if days else None
+
     def item_view(self, item: dict[str, Any]) -> dict[str, Any]:
         ing = self.ingredients.get(item["ingredient_id"], {})
+        meals = []
+        for name in item["meals"]:
+            when = self.next_date_for(name)
+            meals.append(f"{name} · {short_date(when)}" if when else name)
         return {
             "uid": item["uid"],
             "name": ing.get("name", item["ingredient_id"]),
             "quantity": merge_quantities(item["quantities"]),
             "aisle": ing.get("aisle", "Other"),
-            "meals": item["meals"],
+            "meals": meals,
             "status": item["status"],
         }
+
+    def list_covers(self) -> str | None:
+        """Date span of the planned meals on the open list, e.g. '12 Dec - 18 Dec'."""
+        dates = sorted(
+            {d for i in self.open_items() for name in i["meals"] if (d := self.next_date_for(name))}
+        )
+        if not dates:
+            return None
+        if dates[0] == dates[-1]:
+            return short_date(dates[0])
+        return f"{short_date(dates[0])} - {short_date(dates[-1])}"
 
     def _sort_shopping(self) -> None:
         def key(item):

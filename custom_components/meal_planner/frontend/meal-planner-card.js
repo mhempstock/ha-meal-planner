@@ -3,7 +3,7 @@
  * view: week | library | shop   (default week)
  * days: number of days in the week view (default 7)
  */
-const VERSION = "0.7.2";
+const VERSION = "0.7.3";
 const DOMAIN = "meal_planner";
 const TODO = "todo.meal_planner_shopping_list";
 const WEEK = "sensor.meal_planner_this_week";
@@ -212,7 +212,8 @@ class MealPlannerCard extends HTMLElement {
     }
     const itemHtml = (it, isDone) => `<div class="item ${isDone ? "done" : ""}" data-act="tick" data-uid="${esc(it.uid)}" data-done="${isDone ? 1 : 0}">
       <div class="box"></div><div class="what">${esc(it.summary)}${it.for ? `<div class="for">${esc(it.for)}</div>` : ""}</div></div>`;
-    return `<div class="head"><h2>Tesco</h2><span class="muted small">${open.length} to get</span></div>
+    const covers = this._hass.states[TODO]?.attributes?.covers;
+    return `<div class="head"><h2>Tesco${covers ? ` <span class="muted small">${esc(covers)}</span>` : ""}</h2><span class="muted small">${open.length} to get</span></div>
       <div class="add"><input id="newitem" type="text" placeholder="Add something…"><button class="btn" data-act="additem">Add</button></div>
       ${groups.length ? groups.map((g) => `<div class="aisle">${esc(g.aisle)}</div>${g.items.map((i) => itemHtml(i, false)).join("")}`).join("")
         : `<div class="empty">Nothing on the list</div>`}
