@@ -187,3 +187,21 @@ async def test_week_and_images(hass: HomeAssistant, aioclient_mock) -> None:
 def test_og_image():
     from custom_components.meal_planner.recipe_import import og_image
     assert og_image('<meta property="og:image" content="https://x/y.jpg">') == "https://x/y.jpg"
+
+
+def test_shrink_big_picture(tmp_path):
+    import io
+    from PIL import Image
+    from custom_components.meal_planner.images import _shrink_existing, shrink
+
+    buf = io.BytesIO()
+    Image.effect_noise((2400, 1600), 80).convert("RGB").save(buf, "PNG")
+    big = buf.getvalue()
+    data, ext = shrink(big)
+    assert ext == "jpg" and len(data) < len(big) / 5
+    with Image.open(io.BytesIO(data)) as img:
+        assert max(img.size) == 600
+
+    (tmp_path / "pie.png").write_bytes(big)
+    assert _shrink_existing(tmp_path) == 1
+    assert (tmp_path / "pie.jpg").exists() and not (tmp_path / "pie.png").exists()
