@@ -7,6 +7,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
+from .images import async_register_static
 from .services import async_register_services
 from .store import MealPlannerStore
 
@@ -17,6 +18,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     store = MealPlannerStore(hass)
     await store.async_load()
     hass.data[DOMAIN] = store
+    if not hass.data.get(f"{DOMAIN}_static"):
+        await async_register_static(hass)
+        hass.data[f"{DOMAIN}_static"] = True
     async_register_services(hass, store)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True

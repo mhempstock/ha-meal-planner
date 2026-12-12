@@ -288,7 +288,7 @@
     },
     "set_image": {
       "name": "Set picture",
-      "description": "Give a meal a picture, either a picture URL or any web page to take its picture from.",
+      "description": "Give a meal a picture, from a picture URL or any web page. The picture is downloaded and kept on Home Assistant.",
       "fields": {
         "meal": {
           "name": "Meal",
@@ -303,6 +303,11 @@
           "description": "Web page to take the picture from"
         }
       }
+    },
+    "cache_images": {
+      "name": "Store pictures locally",
+      "description": "Download any meal pictures still pointing at the web onto Home Assistant.",
+      "fields": {}
     }
   }
 }

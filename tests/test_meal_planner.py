@@ -149,20 +149,39 @@ async def test_persists_across_reload(hass: HomeAssistant) -> None:
     assert [m["name"] for m in meals] == ["Toad in the hole"]
 
 
-async def test_week_and_images(hass: HomeAssistant) -> None:
+async def test_week_and_images(hass: HomeAssistant, aioclient_mock) -> None:
+    aioclient_mock.get("https://example.com/ragu.jpg", content=b"\xff\xd8jpeg", headers={"Content-Type": "image/jpeg"})
+    aioclient_mock.get("https://example.com/page.html", text='<meta property="og:image" content="https://example.com/ragu.jpg">', headers={"Content-Type": "text/html"})
+    aioclient_mock.get("https://example.com/not-a-picture", text="hello", headers={"Content-Type": "text/html"})
     await _setup(hass)
     await _call(hass, "save_meal", {"name": "Ragu", "image": "https://example.com/ragu.jpg", "ingredients": ["1kg beef shin"]})
     today = dt_util.now().date()
     await _call(hass, "plan_meal", {"date": today.isoformat(), "meal": "Ragu"})
     await hass.async_block_till_done()
     tonight = hass.states.get(TONIGHT)
-    assert tonight.attributes["entity_picture"] == "https://example.com/ragu.jpg"
+    pic = tonight.attributes["entity_picture"]
+    assert pic.startswith("/meal_planner/images/ragu.jpg?v=")
+    stored = hass.config.path("meal_planner", "images", "ragu.jpg")
+    assert open(stored, "rb").read() == b"\xff\xd8jpeg"
     week = hass.states.get("sensor.meal_planner_this_week")
     assert week.state == "1"
-    assert week.attributes["days"][0]["image"] == "https://example.com/ragu.jpg"
+    assert week.attributes["days"][0]["image"] == pic
+    meal = (await _call(hass, "get_meals", {"query": "Ragu"}))["meals"][0]
+    assert meal["image"] == pic
+
+    # From a page's og:image
+    await _call(hass, "save_meal", {"name": "Pie"})
+    res = await _call(hass, "set_image", {"meal": "Pie", "page": "https://example.com/page.html"})
+    assert res["image"].startswith("/meal_planner/images/pie.jpg")
+
+    # Not a picture -> clear error, nothing stored
+    import pytest as _pt
+    from homeassistant.exceptions import HomeAssistantError
+    with _pt.raises(HomeAssistantError):
+        await _call(hass, "set_image", {"meal": "Pie", "image": "https://example.com/not-a-picture"})
     assert len(week.attributes["days"]) == 7
     lib = hass.states.get("sensor.meal_planner_meal_library")
-    assert lib.attributes["meals"][0]["name"] == "Ragu"
+    assert "Ragu" in [m["name"] for m in lib.attributes["meals"]]
 
 
 def test_og_image():

@@ -245,6 +245,7 @@ class MealPlannerStore:
         tags: list[str] | None = None,
         save: bool = True,
         image: str | None = None,
+        image_source: str | None = None,
     ) -> dict[str, Any]:
         existing = self.meals.get(slugify(name)) or next(
             (m for m in self.meals.values() if m["name"].lower() == name.strip().lower()), None
@@ -259,6 +260,8 @@ class MealPlannerStore:
             meal["notes"] = notes
         if image is not None:
             meal["image"] = image
+        if image_source is not None:
+            meal["image_source"] = image_source
         if tags is not None:
             meal["tags"] = [t.strip() for t in tags if t.strip()]
         self.meals[meal["id"]] = meal

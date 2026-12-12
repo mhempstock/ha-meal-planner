@@ -31,6 +31,9 @@ from .const import (
     ATTR_URL,
     DOMAIN,
 )
+from homeassistant.exceptions import HomeAssistantError
+
+from .images import async_delete_image, async_store_image, is_local
 from .recipe_import import async_fetch_image, async_fetch_recipe
 from .store import MealPlannerStore
 
@@ -99,6 +102,7 @@ SCHEMAS = {
             vol.Exclusive("page", "source"): cv.string,
         }
     ),
+    "cache_images": vol.Schema({}),
     "plan_meal": vol.Schema(
         {vol.Required(ATTR_DATE): cv.date, vol.Required(ATTR_MEAL): cv.string}
     ),
@@ -147,12 +151,26 @@ def _today() -> date:
 def async_register_services(hass: HomeAssistant, store: MealPlannerStore) -> None:
     """Register every action."""
 
+    async def keep_image(meal: dict[str, Any], url: str | None, strict: bool) -> dict[str, Any]:
+        """Download a web picture onto the HA box and point the meal at it."""
+        if not url:
+            return meal
+        if is_local(url):
+            return await store.async_save_meal(meal["name"], image=url)
+        try:
+            local = await async_store_image(hass, meal["id"], url)
+        except HomeAssistantError:
+            if strict:
+                raise
+            return meal
+        return await store.async_save_meal(meal["name"], image=local, image_source=url)
+
     async def save_meal(call: ServiceCall) -> ServiceResponse:
         d = call.data
         meal = await store.async_save_meal(
             d[ATTR_NAME], d.get(ATTR_INGREDIENTS), d.get(ATTR_URL), d.get(ATTR_NOTES), d.get(ATTR_TAGS),
-            image=d.get("image"),
         )
+        meal = await keep_image(meal, d.get("image"), strict=True)
         return {"meal": store.meal_view(meal)}
 
     async def save_meals(call: ServiceCall) -> ServiceResponse:
@@ -160,13 +178,19 @@ def async_register_services(hass: HomeAssistant, store: MealPlannerStore) -> Non
         for d in call.data["meals"]:
             meal = await store.async_save_meal(
                 d[ATTR_NAME], d.get(ATTR_INGREDIENTS), d.get(ATTR_URL), d.get(ATTR_NOTES),
-                d.get(ATTR_TAGS), save=False, image=d.get("image"),
+                d.get(ATTR_TAGS), save=False,
             )
             names.append(meal["name"])
         await store.async_save()
+        for d in call.data["meals"]:
+            if d.get("image"):
+                await keep_image(store.find_meal(d[ATTR_NAME]), d["image"], strict=False)
         return {"saved": names, "total_meals": len(store.meals)}
 
     async def delete_meal(call: ServiceCall) -> ServiceResponse:
+        meal = store.find_meal(call.data[ATTR_NAME])
+        if meal:
+            await async_delete_image(hass, meal["id"])
         if not await store.async_delete_meal(call.data[ATTR_NAME]):
             raise ServiceValidationError(f"No meal called {call.data[ATTR_NAME]}")
         return {"deleted": call.data[ATTR_NAME]}
@@ -204,8 +228,8 @@ def async_register_services(hass: HomeAssistant, store: MealPlannerStore) -> Non
             return {"preview": {"name": name, "image": recipe.get("image"), "ingredients": recipe["ingredients"]}}
         meal = await store.async_save_meal(
             name, recipe["ingredients"], call.data[ATTR_URL], None, call.data.get(ATTR_TAGS),
-            image=recipe.get("image"),
         )
+        meal = await keep_image(meal, recipe.get("image"), strict=False)
         return {"meal": store.meal_view(meal)}
 
     async def link_recipe(call: ServiceCall) -> ServiceResponse:
@@ -213,7 +237,8 @@ def async_register_services(hass: HomeAssistant, store: MealPlannerStore) -> Non
         if not meal:
             raise ServiceValidationError(f"No meal called {call.data[ATTR_MEAL]}")
         image = call.data.get("image") or await async_fetch_image(hass, call.data[ATTR_URL])
-        meal = await store.async_save_meal(meal["name"], url=call.data[ATTR_URL], image=image or "")
+        meal = await store.async_save_meal(meal["name"], url=call.data[ATTR_URL])
+        meal = await keep_image(meal, image, strict=False)
         return {"meal": meal["name"], "url": meal["url"], "image": meal.get("image")}
 
     async def set_image(call: ServiceCall) -> ServiceResponse:
@@ -225,8 +250,20 @@ def async_register_services(hass: HomeAssistant, store: MealPlannerStore) -> Non
             image = await async_fetch_image(hass, call.data["page"])
             if not image:
                 raise ServiceValidationError("No picture found on that page")
-        meal = await store.async_save_meal(meal["name"], image=image or "")
+        meal = await keep_image(meal, image, strict=True)
         return {"meal": meal["name"], "image": meal.get("image")}
+
+    async def cache_images(call: ServiceCall) -> ServiceResponse:
+        done, failed = [], []
+        for meal in list(store.meals.values()):
+            url = meal.get("image")
+            if url and not is_local(url):
+                try:
+                    await keep_image(meal, url, strict=True)
+                    done.append(meal["name"])
+                except HomeAssistantError as err:
+                    failed.append({"meal": meal["name"], "error": str(err)})
+        return {"stored": done, "failed": failed}
 
     async def plan_meal(call: ServiceCall) -> ServiceResponse:
         entry = await store.async_plan(call.data[ATTR_DATE], call.data[ATTR_MEAL])
@@ -288,6 +325,7 @@ def async_register_services(hass: HomeAssistant, store: MealPlannerStore) -> Non
         "import_recipe": import_recipe,
         "link_recipe": link_recipe,
         "set_image": set_image,
+        "cache_images": cache_images,
         "plan_meal": plan_meal,
         "plan_week": plan_week,
         "clear_plan": clear_plan,
