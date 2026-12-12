@@ -290,6 +290,7 @@ class MealPlannerStore:
                     **({"note": line["note"]} if line.get("note") else {}),
                 }
             )
+        lines.sort(key=lambda i: self.aisle_rank(i["aisle"]))
         return {
             "id": meal["id"],
             "name": meal["name"],

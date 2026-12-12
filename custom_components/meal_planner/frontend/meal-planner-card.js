@@ -3,7 +3,7 @@
  * view: week | library | shop   (default week)
  * days: number of days in the week view (default 7)
  */
-const VERSION = "0.7.1";
+const VERSION = "0.7.2";
 const DOMAIN = "meal_planner";
 const TODO = "todo.meal_planner_shopping_list";
 const WEEK = "sensor.meal_planner_this_week";
@@ -117,8 +117,9 @@ class MealPlannerCard extends HTMLElement {
 
   async _load() {
     try {
-      if (this._config.view === "week") {
-        const r = await this._call("get_plan", { start: isoDate(new Date()), days: this._config.days }, true);
+      if (this._config.view !== "shop") {
+        const days = this._config.view === "week" ? this._config.days : 30;
+        const r = await this._call("get_plan", { start: isoDate(new Date()), days }, true);
         this._state.plan = r.plan || [];
       } else if (this._config.view === "shop") {
         const r = await this._hass.callWS({ type: "todo/item/list", entity_id: TODO });
@@ -165,7 +166,7 @@ class MealPlannerCard extends HTMLElement {
         <div class="meal ${p ? "" : "muted"}">${p ? esc(p.title) : "Tap to plan"}</div></div>
         <ha-icon icon="mdi:chevron-right" class="muted"></ha-icon></div>`);
     }
-    const count = this._state.plan.length;
+    const count = this._state.plan.filter((p) => p.date in planned).length;
     return `<div class="head"><h2>Meal plan</h2><span class="muted small">${count}/${this._config.days} planned</span></div>
       ${rows.join("")}
       <div class="pad actions"><button class="btn" data-act="build" ${count ? "" : "disabled"}>
